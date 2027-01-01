@@ -8,10 +8,10 @@ Yaniel Mail recibe mensajes automáticos de YanielCMS mediante una API interna a
 2. Copia config/config.example.php a config/config.php.
 3. Configura la conexión a yaniel_mail.
 4. Genera un secreto aleatorio de al menos 32 bytes y colócalo en integration.api_secret.
-5. Mantén integration.system_email como yanielcms@yaniel.mail, salvo que cambies también el buzón técnico creado por el SQL.
+5. Mantén integration.system_email como yanielgm@yaniel.mail, salvo que cambies también el buzón administrativo del sistema creado por el SQL.
 6. Configura el DocumentRoot del sitio hacia public/. La API estará disponible en /api.php.
 
-El buzón técnico yanielcms@yaniel.mail es el remitente de los avisos automáticos. Su contraseña está deshabilitada y no debe utilizarse para iniciar sesión.
+El buzón técnico yanielgm@yaniel.mail es el remitente de los avisos automáticos. Su contraseña está deshabilitada y no debe utilizarse para iniciar sesión.
 
 ## Preparación de YanielCMS
 

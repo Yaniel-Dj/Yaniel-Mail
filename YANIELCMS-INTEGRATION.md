@@ -4,7 +4,26 @@ Yaniel Mail recibe mensajes automáticos de YanielCMS mediante una API interna a
 
 ## Preparación de Yaniel Mail
 
-1. En una instalación nueva, importa database/schema.sql. Si ya tenías Yaniel Mail instalado, ejecuta database/migrations/003_noreply_system_mailbox.sql para migrar el remitente.
+1. En una instalación nueva, importa database/schema.sql. Si ya tenías Yaniel Mail instalado, ejecuta una sola vez este SQL en la base yaniel_mail para convertir el buzón técnico anterior en noreply (conserva el ID y el historial de mensajes):
+
+   ```sql
+   UPDATE users
+   SET username = 'noreply',
+       email_address = 'noreply@yaniel.mail',
+       display_name = 'Yaniel Mail'
+   WHERE email_address = 'yanielgm@yaniel.mail'
+     AND NOT EXISTS (
+       SELECT 1 FROM (
+         SELECT id FROM users WHERE email_address = 'noreply@yaniel.mail'
+       ) AS existing_mailbox
+       WHERE existing_mailbox.id <> users.id
+     );
+
+   INSERT IGNORE INTO users
+     (username, email_address, password_hash, display_name, role, status)
+   VALUES
+     ('noreply', 'noreply@yaniel.mail', '!disabled-system-mailbox!', 'Yaniel Mail', 'admin', 'active');
+   ```
 2. Copia config/config.example.php a config/config.php.
 3. Configura la conexión a yaniel_mail.
 4. Genera un secreto aleatorio de al menos 32 bytes y colócalo en integration.api_secret.

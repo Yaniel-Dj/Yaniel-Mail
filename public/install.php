@@ -119,7 +119,7 @@ main{max-width:760px;margin:0 auto}.brand{display:flex;align-items:center;gap:12
 <p class="small">En YanielCMS configura <strong>YANIEL_MAIL_API_URL</strong> con <code><?=h($baseUrl)?>/api.php</code> y <strong>YANIEL_MAIL_API_SECRET</strong> con la clave anterior. Usa exactamente la misma clave en ambos proyectos.</p>
 <ul class="checks"><li>El remitente técnico creado es <?=h($systemEmail)?>.</li><li>El instalador quedó bloqueado automáticamente.</li><li>Configura Apache con DocumentRoot en la carpeta public/.</li><li>Activa HTTPS antes de publicar el servicio.</li></ul><p><a class="button" href="index.php" style="display:block;text-align:center;text-decoration:none">Abrir Yaniel Mail</a></p>
 <?php else: ?>
-<p class="eyebrow">ASISTENTE DE CONFIGURACIÓN</p><h1>Instala tu servidor Yaniel Mail</h1><p class="muted">Completa los datos de MySQL, crea la cuenta administradora y deja lista la conexión privada con YanielCMS.</p>
+<p class="eyebrow">ASISTENTE DE CONFIGURACIÓN</p><h1>Instala tu servidor Yaniel Mail</h1><p class="muted">Completa los datos de MySQL y deja lista la conexión privada con YanielCMS.</p>
 <?php foreach($errors as $error): ?><div class="notice"><?=h($error)?></div><?php endforeach; ?>
 <form method="post" autocomplete="off"><input type="hidden" name="_csrf" value="<?=h((string)$_SESSION['installer_csrf'])?>">
 <div class="section"><h2>1. Conexión MySQL</h2><div class="grid">

@@ -37,4 +37,4 @@ Los usuarios se registran desde la página de Yaniel Mail. Su dirección se form
 - Usa HTTPS antes de exponer el servicio en Internet.
 - No publiques `config/config.php` ni el secreto API.
 
-Si ya existe una instalación antigua, revisa y ejecuta la migración `003_restore_noreply_system_mailbox.sql` una sola vez para restaurar el remitente técnico oficial. Esta migración no borra las cuentas personales registradas ni sus mensajes.
+Si ya existe una instalación antigua, revisa y ejecuta la migración `003_restore_noreply_system_mailbox.sql` una sola vez para restaurar el remitente técnico oficial. Esta migración bloquea los antiguos buzones técnicos `yanielcms` y `yanielgm` (quedan suspendidos, sin acceso), conserva sus registros y mensajes, y deja `noreply@yaniel.mail` como remitente activo.

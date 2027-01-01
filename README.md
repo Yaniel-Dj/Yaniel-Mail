@@ -18,12 +18,12 @@ Servicio web independiente de YanielCMS para crear direcciones internas \`@yanie
 
 ## Instalación en Laragon
 1. Clona la rama \`main\` en la carpeta \`www\`.
-2. Crea/importa la base de datos ejecutando \`database/schema.sql\`.
-3. Copia \`config/config.example.php\` a \`config/config.php\`.
-4. Configura host, puerto, usuario y contraseña MySQL.
-5. Configura Apache para que el DocumentRoot apunte a la carpeta \`public/\`.
-6. Ajusta \`app.base_url\` en \`config/config.php\` a la URL local del proyecto.
-7. Abre la web y crea tu primera cuenta desde «Crear mi correo».
+2. Configura Apache para que el DocumentRoot apunte a la carpeta \`public/\` (por ejemplo, `C:/laragon/www/Yaniel-Mail/public`).
+3. Abre `http://yaniel-mail.test/install.php` o la URL local que hayas configurado.
+4. Introduce host, puerto, usuario y contraseña MySQL, la URL base y los datos de la cuenta administradora.
+5. Pulsa «Instalar Yaniel Mail». El asistente crea `yaniel_mail`, importa `database/schema.sql`, crea el buzón técnico `yanielcms@yaniel.mail`, registra al administrador y genera el secreto API.
+6. Guarda el secreto API que se muestra al terminar. Configura en YanielCMS `YANIEL_MAIL_API_URL` con la URL de `api.php` y `YANIEL_MAIL_API_SECRET` con ese mismo secreto.
+7. El instalador se bloquea automáticamente al terminar. No borres `storage/installed.lock` ni publiques `config/config.php`.
 
 ## Direcciones y alcance
 Las direcciones son internas a la plataforma. Un usuario puede enviar mensajes a otra cuenta activa del mismo dominio. No se envían correos a Gmail, Outlook ni a servidores externos: para eso hará falta integrar y configurar SMTP y, si se desea recibir correo externo, IMAP o un servicio equivalente.

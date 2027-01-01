@@ -39,7 +39,7 @@ if (is_file($lockPath) || is_file($configPath)) {
             $dbPass = (string)($_POST['db_pass'] ?? '');
             $baseUrl = rtrim(trim((string)($_POST['base_url'] ?? '')), '/');
             $adminUser = strtolower(trim((string)($_POST['admin_user'] ?? 'yaniel')));
-            $adminName = trim((string)($_POST['admin_name'] ?? 'Administrador'));
+            $adminName = trim((string)($_POST['admin_name'] ?? 'Yaniel GM'));
             $adminPass = (string)($_POST['admin_pass'] ?? '');
             $adminPass2 = (string)($_POST['admin_pass_confirm'] ?? '');
 
@@ -148,8 +148,8 @@ main{max-width:760px;margin:0 auto}.brand{display:flex;align-items:center;gap:12
 </div></div>
 <div class="section"><h2>2. Dirección de Yaniel Mail</h2><label>URL pública o local<input name="base_url" type="url" required placeholder="https://mail.tudominio.com" value="<?=h((string)($_POST['base_url']??''))?>"></label><p class="hint small">No incluyas /public ni /api.php al final. Apache debe apuntar directamente a la carpeta public/.</p></div>
 <div class="section"><h2>3. Cuenta administradora principal</h2><div class="grid">
-<label>Nombre de usuario<input name="admin_user" required minlength="3" maxlength="32" value="<?=h((string)($_POST['admin_user']??'yaniel'))?>"></label>
-<label>Nombre visible<input name="admin_name" required maxlength="80" value="<?=h((string)($_POST['admin_name']??'Administrador'))?>"></label>
+<label>Nombre de usuario<input name="admin_user" required minlength="3" maxlength="32" value="<?=h((string)($_POST['admin_user']??'yanielgm'))?>"></label>
+<label>Nombre visible<input name="admin_name" required maxlength="80" value="<?=h((string)($_POST['admin_name']??'Yaniel GM'))?>"></label>
 <label>Contraseña (mínimo 12 caracteres)<input name="admin_pass" type="password" minlength="12" required autocomplete="new-password"></label>
 <label>Repite la contraseña<input name="admin_pass_confirm" type="password" minlength="12" required autocomplete="new-password"></label>
 </div><p class="hint small">Esta será la primera cuenta con rol admin de Yaniel Mail. Es independiente de la contraseña y los permisos GM4 de World of Warcraft.</p></div>

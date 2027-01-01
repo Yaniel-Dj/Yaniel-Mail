@@ -4,7 +4,7 @@ Yaniel Mail recibe mensajes automáticos de YanielCMS mediante una API interna a
 
 ## Preparación de Yaniel Mail
 
-1. Importa database/schema.sql en MySQL/MariaDB. Si la base ya existe, ejecuta también database/migrations/001_yanielcms_system_mailbox.sql.
+1. En una instalación nueva, importa database/schema.sql. Si ya tenías Yaniel Mail instalado, ejecuta database/migrations/002_yanielgm_system_mailbox.sql para migrar el remitente.
 2. Copia config/config.example.php a config/config.php.
 3. Configura la conexión a yaniel_mail.
 4. Genera un secreto aleatorio de al menos 32 bytes y colócalo en integration.api_secret.

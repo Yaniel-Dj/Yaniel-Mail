@@ -1,3 +1,31 @@
 <?php
-declare(strict_types=1);require dirname(__DIR__).'/app/bootstrap.php';$appName=(string)app_config('app.name','Yaniel Mail');$mailDomain=(string)app_config('app.mail_domain','yaniel.mail');$user=current_user();if($user)redirect('mailbox.php');
-?><!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#111827"><title><?=e($appName)?></title><link rel="stylesheet" href="assets/css/app.css"></head><body><main class="shell"><header class="topbar"><a class="brand" href="./"><span class="brand-mark">Y</span><?=e($appName)?></a><span class="local-label">Mensajería privada</span></header><section class="hero"><div class="hero-copy"><p class="eyebrow">TU CORREO, TU ESPACIO</p><h1>Una bandeja propia para cada persona.</h1><p class="intro">Crea tu dirección personal, entra a tu buzón y comunícate de forma privada con otros usuarios de Yaniel Mail.</p><div class="actions"><a class="button primary" href="register.php">Crear mi correo</a><a class="button secondary" href="login.php">Iniciar sesión</a></div><p class="address-hint">Tu dirección usará el dominio interno <strong>@<?=e($mailDomain)?></strong>.</p></div><aside class="preview"><div class="preview-head"><span></span><span></span><span></span><b>Bandeja de entrada</b></div><div class="preview-row active"><span class="avatar">Y</span><div><strong>Yaniel Mail</strong><small>Tu buzón privado está listo</small></div><time>Ahora</time></div><div class="preview-row"><span class="avatar alt">M</span><div><strong>Mensajes internos</strong><small>Comunícate con otras cuentas</small></div><time>Hoy</time></div><div class="preview-row"><span class="avatar violet">P</span><div><strong>Privacidad</strong><small>Cada cuenta tiene su bandeja</small></div><time>Siempre</time></div><div class="preview-footer"><span class="dot"></span> Cuentas privadas · Mensajes internos</div></aside></section><footer>Yaniel Mail · Servicio independiente de YanielCMS · No envía correo externo todavía.</footer></main></body></html>
+declare(strict_types=1);
+require dirname(__DIR__) . '/app/bootstrap.php';
+$appName = (string) app_config('app.name', 'Yaniel Mail');
+$mailDomain = (string) app_config('app.mail_domain', 'yaniel.mail');
+if (current_user()) redirect('mailbox.php');
+?>
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#111827">
+<title><?= e($appName) ?></title><link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body><main class="shell">
+<header class="topbar"><a class="brand" href="./"><span class="brand-mark">Y</span><?= e($appName) ?></a><span class="local-label">Buzón de notificaciones</span></header>
+<section class="hero">
+<div class="hero-copy">
+<p class="eyebrow">MENSAJERÍA DE YANIELCMS</p>
+<h1>Tus enlaces importantes, en un solo buzón.</h1>
+<p class="intro">Crea tu cuenta para recibir de forma privada los enlaces de activación, recuperación de contraseña y las notificaciones de seguridad de YanielCMS.</p>
+<div class="actions"><a class="button primary" href="register.php">Crear cuenta</a><a class="button secondary" href="login.php">Iniciar sesión</a></div>
+<p class="address-hint">Tu dirección interna será <strong>usuario@<?= e($mailDomain) ?></strong>.</p>
+</div>
+<aside class="preview"><div class="preview-head"><span></span><span></span><span></span><b>Buzón de entrada</b></div>
+<div class="preview-row active"><span class="avatar">Y</span><div><strong>YanielCMS</strong><small>Enlace de activación de cuenta</small></div><time>Nuevo</time></div>
+<div class="preview-row"><span class="avatar alt">Y</span><div><strong>YanielCMS</strong><small>Solicitud de recuperación de contraseña</small></div><time>Seguro</time></div>
+<div class="preview-footer"><span class="dot"></span> Solo recepción de mensajes automáticos</div></aside>
+</section>
+<footer>Yaniel Mail · Buzones internos para notificaciones de YanielCMS</footer>
+</main></body></html>

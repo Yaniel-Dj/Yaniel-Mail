@@ -1,47 +1,36 @@
 # Yaniel Mail
 
-Servicio de mensajería web independiente de YanielCMS.
+Servicio web independiente de YanielCMS para crear direcciones internas \`@yaniel.mail\` y enviar mensajes privados entre cuentas.
 
-## Objetivo
-
-Crear una plataforma local de buzones privados y mensajería entre usuarios, compatible con Laragon, PHP y MySQL. La arquitectura se ampliará más adelante para integrar SMTP/IMAP y correo externo.
-
-## Estado actual
-
-Primera base del proyecto en la rama principal `main`:
-- Página inicial adaptable.
-- Configuración local de ejemplo.
-- Conexión PDO preparada.
-- Esquema inicial de usuarios y mensajes.
-- Exclusión de credenciales y archivos locales mediante `.gitignore`.
-
-**Todavía no es un servidor SMTP/IMAP** y aún no permite registrar usuarios ni enviar mensajes. Esas funciones se implementarán y probarán en siguientes etapas.
+## Funciones incluidas
+- Registro de cuentas y direcciones únicas.
+- Inicio y cierre de sesión.
+- Contraseñas protegidas con \`password_hash()\`.
+- Buzones privados: recibidos, enviados y papelera.
+- Redacción, envío, lectura y respuesta de mensajes internos.
+- Protección CSRF, consultas PDO preparadas y escape HTML.
+- Sesiones con cookies HttpOnly y SameSite.
 
 ## Requisitos
+- PHP 8.2+ con PDO, PDO MySQL y mbstring.
+- MySQL 8.0+ o MariaDB compatible.
+- Apache (Laragon recomendado).
 
-- PHP 8.2+
-- MySQL 8.0+ o MariaDB compatible
-- Apache (Laragon recomendado)
-- Extensiones PHP PDO y PDO MySQL
+## Instalación en Laragon
+1. Clona la rama \`main\` en la carpeta \`www\`.
+2. Crea/importa la base de datos ejecutando \`database/schema.sql\`.
+3. Copia \`config/config.example.php\` a \`config/config.php\`.
+4. Configura host, puerto, usuario y contraseña MySQL.
+5. Configura Apache para que el DocumentRoot apunte a la carpeta \`public/\`.
+6. Ajusta \`app.base_url\` en \`config/config.php\` a la URL local del proyecto.
+7. Abre la web y crea tu primera cuenta desde «Crear mi correo».
 
-## Instalación local
+## Direcciones y alcance
+Las direcciones son internas a la plataforma. Un usuario puede enviar mensajes a otra cuenta activa del mismo dominio. No se envían correos a Gmail, Outlook ni a servidores externos: para eso hará falta integrar y configurar SMTP y, si se desea recibir correo externo, IMAP o un servicio equivalente.
 
-1. Clona el repositorio y utiliza la rama `main`.
-2. Configura el directorio público del sitio para que apunte a `public/`.
-3. Crea la base de datos importando `database/schema.sql` en MySQL.
-4. Copia `config/config.example.php` como `config/config.php`.
-5. Ajusta host, puerto, base de datos y credenciales en `config/config.php`.
-6. Configura Apache para servir el directorio `public/` como raíz web.
-
-## Seguridad prevista
-
-- Contraseñas almacenadas mediante `password_hash()`.
-- Consultas SQL preparadas con PDO.
-- Escape de salida HTML.
-- Sesiones con cookies HttpOnly y SameSite.
-- Protección CSRF y límites de intentos en los formularios de autenticación.
-- Cada buzón solo podrá consultar sus propios mensajes.
-
-## Alcance
-
-La primera etapa será un sistema local de cuentas y mensajes internos entre usuarios de Yaniel Mail. No se enviarán correos a Gmail, Outlook u otros proveedores hasta implementar y configurar un servicio SMTP/IMAP real.
+## Seguridad y operación
+- No publiques \`config/config.php\`; está excluido por Git.
+- Usa HTTPS antes de exponer el servicio en Internet.
+- Mantén PHP, MySQL y el servidor web actualizados.
+- La papelera aplica borrado lógico individual: cada participante puede retirar el mensaje de su propia vista.
+- El esquema SQL crea las tablas iniciales. Si ya importaste una versión anterior, vuelve a ejecutar el archivo: usa \`CREATE TABLE IF NOT EXISTS\` y no borra los datos existentes.

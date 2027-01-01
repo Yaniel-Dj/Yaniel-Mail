@@ -35,3 +35,8 @@ CREATE TABLE IF NOT EXISTS messages (
   CONSTRAINT fk_messages_sender FOREIGN KEY (sender_id) REFERENCES users(id) ON DELETE CASCADE,
   CONSTRAINT fk_messages_recipient FOREIGN KEY (recipient_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
+
+-- Buzón técnico utilizado como remitente de los mensajes automáticos de YanielCMS.
+-- La contraseña no es utilizable para iniciar sesión desde la web.
+INSERT IGNORE INTO users (username, email_address, password_hash, display_name, role, status)
+VALUES ('yanielcms', 'yanielcms@yaniel.mail', '!disabled-system-mailbox!', 'YanielCMS', 'admin', 'active');

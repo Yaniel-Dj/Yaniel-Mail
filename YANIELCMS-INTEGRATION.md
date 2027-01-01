@@ -4,14 +4,14 @@ Yaniel Mail recibe mensajes automáticos de YanielCMS mediante una API interna a
 
 ## Preparación de Yaniel Mail
 
-1. En una instalación nueva, importa database/schema.sql. Si ya tenías Yaniel Mail instalado, ejecuta database/migrations/002_yanielgm_system_mailbox.sql para migrar el remitente.
+1. En una instalación nueva, importa database/schema.sql. Si ya tenías Yaniel Mail instalado, ejecuta database/migrations/003_noreply_system_mailbox.sql para migrar el remitente.
 2. Copia config/config.example.php a config/config.php.
 3. Configura la conexión a yaniel_mail.
 4. Genera un secreto aleatorio de al menos 32 bytes y colócalo en integration.api_secret.
-5. Mantén integration.system_email como yanielgm@yaniel.mail, salvo que cambies también el buzón administrativo del sistema creado por el SQL.
+5. Mantén integration.system_email como noreply@yaniel.mail, salvo que cambies también el buzón administrativo del sistema creado por el SQL.
 6. Configura el DocumentRoot del sitio hacia public/. La API estará disponible en /api.php.
 
-El buzón técnico yanielgm@yaniel.mail es el remitente de los avisos automáticos. Su contraseña está deshabilitada y no debe utilizarse para iniciar sesión.
+El buzón técnico noreply@yaniel.mail es el remitente oficial de los avisos automáticos. Su contraseña está deshabilitada y no debe utilizarse para iniciar sesión.
 
 ## Preparación de YanielCMS
 

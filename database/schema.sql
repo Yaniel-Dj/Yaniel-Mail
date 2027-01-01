@@ -39,4 +39,4 @@ CREATE TABLE IF NOT EXISTS messages (
 -- Buzón técnico utilizado como remitente de los mensajes automáticos de YanielCMS.
 -- La contraseña no es utilizable para iniciar sesión desde la web.
 INSERT IGNORE INTO users (username, email_address, password_hash, display_name, role, status)
-VALUES ('noreply', 'noreply@yaniel.mail', '!disabled-system-mailbox!', 'Yaniel Mail', 'admin', 'active');
+VALUES ('noreply', 'noreply@yaniel.mail', '!disabled-system-mailbox!', 'Yaniel Mail', 'user', 'active');

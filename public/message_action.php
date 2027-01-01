@@ -1,2 +1,5 @@
 <?php
-declare(strict_types=1);require dirname(__DIR__).'/app/bootstrap.php';$user=require_auth();if($_SERVER['REQUEST_METHOD']!=='POST'){http_response_code(405);exit('Método no permitido.');}verify_csrf();$id=filter_var($_POST['id']??null,FILTER_VALIDATE_INT);$action=(string)($_POST['action']??'');if(!$id||!in_array($action,['trash','restore'],true)){http_response_code(400);exit('Solicitud no válida.');}$column=null;if($action==='trash'){$q=db()->prepare('UPDATE messages SET sender_deleted_at=IF(sender_id=?,NOW(),sender_deleted_at),recipient_deleted_at=IF(recipient_id=?,NOW(),recipient_deleted_at) WHERE id=? AND (sender_id=? OR recipient_id=?)');$q->execute([$user['id'],$user['id'],$id,$user['id'],$user['id']]);}else{$q=db()->prepare('UPDATE messages SET sender_deleted_at=IF(sender_id=?,NULL,sender_deleted_at),recipient_deleted_at=IF(recipient_id=?,NULL,recipient_deleted_at) WHERE id=? AND (sender_id=? OR recipient_id=?)');$q->execute([$user['id'],$user['id'],$id,$user['id'],$user['id']]);}flash($action==='trash'?'Mensaje movido a la papelera.':'Mensaje restaurado.');redirect('mailbox.php');
+declare(strict_types=1);
+http_response_code(404);
+header('Content-Type: text/plain; charset=utf-8');
+exit('Esta función no está disponible en Yaniel Mail.');

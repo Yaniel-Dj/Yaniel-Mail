@@ -38,21 +38,11 @@ if (is_file($lockPath) || is_file($configPath)) {
             $dbUser = trim((string)($_POST['db_user'] ?? 'root'));
             $dbPass = (string)($_POST['db_pass'] ?? '');
             $baseUrl = rtrim(trim((string)($_POST['base_url'] ?? '')), '/');
-            $adminUser = strtolower(trim((string)($_POST['admin_user'] ?? 'yaniel')));
-            $adminName = trim((string)($_POST['admin_name'] ?? 'Yaniel GM'));
-            $adminEmail = strtolower(trim((string)($_POST['admin_email'] ?? 'yanielgm@yaniel.mail')));
-            $adminPass = (string)($_POST['admin_pass'] ?? '');
-            $adminPass2 = (string)($_POST['admin_pass_confirm'] ?? '');
 
             if ($dbHost === '' || $dbPort < 1 || $dbPort > 65535) $errors[] = 'Comprueba el host y el puerto de MySQL.';
             if (!preg_match('/^[A-Za-z0-9_]+$/', $dbName)) $errors[] = 'El nombre de la base de datos solo puede contener letras, números y guion bajo.';
             if ($dbUser === '') $errors[] = 'Indica el usuario de MySQL.';
             if (!filter_var($baseUrl, FILTER_VALIDATE_URL) || !in_array((string)parse_url($baseUrl, PHP_URL_SCHEME), ['http','https'], true)) $errors[] = 'Indica la URL completa donde abrirás Yaniel Mail (http o https).';
-            if (!preg_match('/^[a-z0-9][a-z0-9._-]{2,31}$/', $adminUser)) $errors[] = 'El usuario administrador debe tener entre 3 y 32 caracteres válidos.';
-            if ($adminName === '' || mb_strlen($adminName) > 80) $errors[] = 'Indica un nombre visible de hasta 80 caracteres.';
-            if (!filter_var($adminEmail, FILTER_VALIDATE_EMAIL) || !str_ends_with($adminEmail, '@yaniel.mail')) $errors[] = 'Indica un correo válido del dominio yaniel.mail.';
-            if (strlen($adminPass) < 6 || strlen($adminPass) > 12) $errors[] = 'La contraseña del administrador debe tener entre 6 y 12 caracteres.';
-            if ($adminPass !== $adminPass2) $errors[] = 'Las contraseñas del administrador no coinciden.';
 
             if (!$errors) {
                 try {
@@ -76,13 +66,6 @@ if (is_file($lockPath) || is_file($configPath)) {
                         $statement = trim($statement);
                         if ($statement !== '') $pdo->exec($statement);
                     }
-
-                    $check = $pdo->prepare('SELECT id FROM users WHERE username = ? OR email_address = ? LIMIT 1');
-                    $check->execute([$adminUser, $adminEmail]);
-                    if ($check->fetch()) throw new RuntimeException('El usuario administrador ya existe. Si estás reinstalando, no sobrescribas una instalación con datos.');
-
-                    $insert = $pdo->prepare("INSERT INTO users (username,email_address,password_hash,display_name,role,status) VALUES (?,?,?,?, 'admin','active')");
-                    $insert->execute([$adminUser, $adminEmail, password_hash($adminPass, PASSWORD_DEFAULT), $adminName]);
 
                     $apiSecret = bin2hex(random_bytes(32));
                     $config = [
@@ -131,8 +114,7 @@ main{max-width:760px;margin:0 auto}.brand{display:flex;align-items:center;gap:12
 <?php if ($blocked): ?>
 <p class="eyebrow">INSTALACIÓN PROTEGIDA</p><h1>Yaniel Mail ya está configurado</h1><p class="muted">Se encontró config/config.php o el bloqueo de instalación. Por seguridad, este instalador no permite reinstalar ni sobrescribir datos.</p><p class="small">Abre la página principal de Yaniel Mail. Si necesitas reinstalar, hazlo manualmente después de respaldar la base de datos y retirar de forma segura el bloqueo.</p>
 <?php elseif ($installed): ?>
-<p class="eyebrow">INSTALACIÓN COMPLETADA</p><h1>¡Yaniel Mail está instalado!</h1><div class="notice success">La base de datos, las tablas, el buzón del sistema y la cuenta administradora se crearon correctamente.</div>
-<h2>Cuenta administradora</h2><p><?=h($adminUser)?>@yaniel.mail</p>
+<p class="eyebrow">INSTALACIÓN COMPLETADA</p><h1>¡Yaniel Mail está instalado!</h1><div class="notice success">La base de datos, las tablas y el único buzón técnico del sistema se crearon correctamente.</div>
 <h2>Clave API para YanielCMS</h2><p class="muted small">Copia esta clave ahora y guárdala en un lugar seguro. No volverá a mostrarse.</p><div class="secret"><?=h($apiSecret)?></div>
 <p class="small">En YanielCMS configura <strong>YANIEL_MAIL_API_URL</strong> con <code><?=h($baseUrl)?>/api.php</code> y <strong>YANIEL_MAIL_API_SECRET</strong> con la clave anterior. Usa exactamente la misma clave en ambos proyectos.</p>
 <ul class="checks"><li>El remitente técnico creado es <?=h($systemEmail)?>.</li><li>El instalador quedó bloqueado automáticamente.</li><li>Configura Apache con DocumentRoot en la carpeta public/.</li><li>Activa HTTPS antes de publicar el servicio.</li></ul><p><a class="button" href="index.php" style="display:block;text-align:center;text-decoration:none">Abrir Yaniel Mail</a></p>
@@ -148,13 +130,7 @@ main{max-width:760px;margin:0 auto}.brand{display:flex;align-items:center;gap:12
 <label class="full">Contraseña MySQL<input name="db_pass" type="password" autocomplete="new-password"></label>
 </div></div>
 <div class="section"><h2>2. Dirección de Yaniel Mail</h2><label>URL pública o local<input name="base_url" type="url" required placeholder="https://mail.tudominio.com" value="<?=h((string)($_POST['base_url']??''))?>"></label><p class="hint small">No incluyas /public ni /api.php al final. Apache debe apuntar directamente a la carpeta public/.</p></div>
-<div class="section"><h2>3. Cuenta administradora principal</h2><div class="grid">
-<label>Nombre de usuario<input name="admin_user" required minlength="3" maxlength="32" value="<?=h((string)($_POST['admin_user']??'yaniel'))?>"></label>
-<label>Nombre visible<input name="admin_name" required maxlength="80" value="<?=h((string)($_POST['admin_name']??'Yaniel GM'))?>"></label>
-<label class="full">Correo de tu cuenta GM<input name="admin_email" type="email" required value="<?=h((string)($_POST['admin_email']??'yanielgm@yaniel.mail'))?>"></label>
-<label>Contraseña (de 6 a 12 caracteres)<input name="admin_pass" type="password" minlength="6" maxlength="12" required autocomplete="new-password"></label>
-<label>Repite la contraseña<input name="admin_pass_confirm" type="password" minlength="6" maxlength="12" required autocomplete="new-password"></label>
-</div><p class="hint small">Esta será la primera cuenta con rol admin de Yaniel Mail. Es independiente de la contraseña y los permisos GM4 de World of Warcraft.</p></div>
+<div class="section"><h2>3. Buzón técnico</h2><p class="hint small">Yaniel Mail se instalará sin cuentas personales ni cuentas administradoras de acceso web. Solo se creará el buzón técnico <strong>noreply@yaniel.mail</strong>, utilizado por YanielCMS para enviar enlaces de registro, recuperación y notificaciones. Este buzón no permite iniciar sesión.</p></div>
 <button class="button" type="submit">Instalar Yaniel Mail</button>
 </form>
 <?php endif; ?>

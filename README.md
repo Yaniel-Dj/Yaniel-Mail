@@ -21,7 +21,7 @@ Servicio web independiente de YanielCMS para crear direcciones internas \`@yanie
 2. Configura Apache para que el DocumentRoot apunte a la carpeta \`public/\` (por ejemplo, `C:/laragon/www/Yaniel-Mail/public`).
 3. Abre `http://yaniel-mail.test/install.php` o la URL local que hayas configurado.
 4. Introduce host, puerto, usuario y contraseña MySQL, la URL base y los datos de la cuenta administradora.
-5. Pulsa «Instalar Yaniel Mail». El asistente crea `yaniel_mail`, importa `database/schema.sql`, crea el buzón técnico `yanielcms@yaniel.mail`, registra al administrador y genera el secreto API.
+5. Pulsa «Instalar Yaniel Mail». El asistente crea `yaniel_mail`, importa `database/schema.sql`, crea el buzón remitente del sistema `yanielgm@yaniel.mail`, registra al administrador y genera el secreto API.
 6. Guarda el secreto API que se muestra al terminar. Configura en YanielCMS `YANIEL_MAIL_API_URL` con la URL de `api.php` y `YANIEL_MAIL_API_SECRET` con ese mismo secreto.
 7. El instalador se bloquea automáticamente al terminar. No borres `storage/installed.lock` ni publiques `config/config.php`.
 

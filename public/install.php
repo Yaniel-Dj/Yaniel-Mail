@@ -38,7 +38,7 @@ if (is_file($lockPath) || is_file($configPath)) {
             $dbUser = trim((string)($_POST['db_user'] ?? 'root'));
             $dbPass = (string)($_POST['db_pass'] ?? '');
             $baseUrl = rtrim(trim((string)($_POST['base_url'] ?? '')), '/');
-            $adminUser = strtolower(trim((string)($_POST['admin_user'] ?? 'yaniel')));
+            $adminUser = strtolower(trim((string)($_POST['admin_user'] ?? 'yanielgm')));
             $adminName = trim((string)($_POST['admin_name'] ?? 'Yaniel GM'));
             $adminPass = (string)($_POST['admin_pass'] ?? '');
             $adminPass2 = (string)($_POST['admin_pass_confirm'] ?? '');

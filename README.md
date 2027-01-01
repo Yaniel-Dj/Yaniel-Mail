@@ -11,6 +11,8 @@ No es un proveedor de correo público: no envía mensajes a Gmail/Outlook, no pe
 - Contraseña del buzón independiente de la contraseña WoW, de **6 a 12 caracteres**.
 - Inicio y cierre de sesión.
 - Buzón de entrada y lectura de mensajes.
+- Mensajes HTML con formato visual y una alternativa de texto plano.
+- Visor HTML aislado mediante iframe sandbox y una política CSP restrictiva.
 - API privada para que YanielCMS entregue mensajes.
 - Remitente técnico fijo: **`noreply@yaniel.mail`**. No es una cuenta personal y no permite iniciar sesión.
 - Sin redacción, envío entre usuarios, respuestas ni carpeta de enviados.
@@ -59,40 +61,27 @@ En el registro solo se escribe el nombre de usuario. Por ejemplo, al escribir `y
 
 No subas `config/config.php` al repositorio.
 
-## Vincular con YanielCMS
-
-En el archivo `.env` de YanielCMS configura:
-
-- `YANIEL_MAIL_API_URL=http://yaniel-mail.test/api.php` — sustituye el host por la URL real de Yaniel Mail.
-- `YANIEL_MAIL_API_SECRET=` — pega exactamente el secreto generado por el instalador.
-- `YANIEL_MAIL_DOMAIN=yaniel.mail` — si tu versión de YanielCMS utiliza esta variable.
-
-La URL debe apuntar al endpoint `/api.php`. YanielCMS y Yaniel Mail deben poder comunicarse desde el servidor PHP que ejecuta el CMS. La API valida las solicitudes mediante HMAC-SHA256; no basta con que las dos páginas estén abiertas en el navegador.
-
-### Flujo de uso con el CMS
-
-1. El jugador crea primero su buzón en Yaniel Mail, por ejemplo `usuario@yaniel.mail`.
-2. En YanielCMS, desde **Mi cuenta**, vincula esa dirección y confirma la propiedad mediante el enlace que llega al buzón.
-3. Los registros, activaciones, recuperaciones y avisos automáticos que implemente YanielCMS se entregan a través de la API.
-4. Los enlaces de recuperación y activación se abren en YanielCMS; Yaniel Mail solo almacena y muestra el mensaje recibido.
-
-Las cuentas de Yaniel Mail y las cuentas WoW son independientes. Vincular un buzón no concede permisos GM ni cambia el rango del personaje/cuenta.
-
-Consulta [YANIELCMS-INTEGRATION.md](YANIELCMS-INTEGRATION.md) para el detalle técnico de la API y el flujo de integración.
-
 ## Actualizar una instalación existente
 
 - Haz una copia de seguridad de la base `yaniel_mail` y de `config/config.php` antes de reemplazar archivos.
 - Conserva `config/config.php`, `storage/installed.lock` y los datos de la base.
 - No vuelvas a ejecutar el instalador sobre una instalación existente: se bloquea intencionadamente.
+- Ejecuta una sola vez `database/migrations/004_html_message_bodies.sql` en la base `yaniel_mail`. Añade `messages.html_body` como columna nullable y conserva todos los mensajes anteriores.
 - Si la instalación antigua utilizaba otro buzón técnico, revisa la migración `database/migrations/003_restore_noreply_system_mailbox.sql` y ejecútala **una sola vez** en `yaniel_mail` tras verificar que corresponde al estado de tu base. La migración suspende los buzones técnicos antiguos `yanielcms` y `yanielgm`, conserva sus registros y mensajes, y restaura `noreply@yaniel.mail` como remitente oficial.
+
+## Formato HTML de los mensajes
+
+YanielCMS envía dos campos independientes: `html_body` (presentación enriquecida) y `body` (texto plano de respaldo). La API valida sus tamaños y firma ambos campos dentro del mismo JSON HMAC. El HTML se filtra mediante una lista permitida de elementos, enlaces HTTP/HTTPS y estilos inline limitados. Se eliminan scripts, formularios, objetos, iframes, imágenes remotas y atributos de eventos.
+
+El visor utiliza un iframe con `sandbox`, sin ejecución de scripts ni acceso al origen de Yaniel Mail. Los enlaces seguros se abren como ventanas emergentes aisladas. Los mensajes antiguos sin `html_body` siguen mostrándose en texto plano.
 
 ## Seguridad y operación
 
 - Contraseñas almacenadas con `password_hash()`.
 - Formularios protegidos con CSRF; consultas SQL preparadas y salida HTML escapada.
 - Cookies de sesión HttpOnly y SameSite.
-- API autenticada con HMAC-SHA256.
+- API autenticada con HMAC-SHA256 y marca temporal.
+- El HTML recibido se sanitiza antes de almacenarse y se renderiza en un contexto aislado.
 - No publiques `config/config.php`, el secreto API ni credenciales MySQL.
 - En producción, usa HTTPS y restringe los permisos de escritura de `config/` y `storage/`.
 - No expongas el directorio raíz del repositorio como DocumentRoot: publica únicamente `public/`.
@@ -103,3 +92,4 @@ Consulta [YANIELCMS-INTEGRATION.md](YANIELCMS-INTEGRATION.md) para el detalle t�
 - ¿Falla la conexión MySQL? Revisa host, puerto, usuario, contraseña y permisos para crear base/tablas.
 - ¿No permite crear el buzón? Comprueba que el nombre no esté ocupado y que la contraseña tenga entre 6 y 12 caracteres.
 - ¿YanielCMS no entrega mensajes? Comprueba la URL completa `/api.php`, que ambos servicios sean accesibles desde PHP, que el secreto HMAC coincida y que el buzón destinatario exista y esté activo.
+- ¿Los mensajes antiguos no tienen formato? Es normal: solo los mensajes nuevos enviados con `html_body` se muestran enriquecidos.

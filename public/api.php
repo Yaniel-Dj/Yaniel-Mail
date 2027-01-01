@@ -20,14 +20,13 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 
 $secret = trim((string) app_config('integration.api_secret', ''));
 $domain = strtolower(trim((string) app_config('app.mail_domain', 'yaniel.mail')));
-// The technical sender is fixed: legacy config values must never redirect system mail.
 $systemEmail = 'noreply@' . $domain;
 if (strlen($secret) < 32 || !filter_var($systemEmail, FILTER_VALIDATE_EMAIL)) {
     api_reply(503, ['ok' => false, 'error' => 'integration_not_configured']);
 }
 
 $raw = file_get_contents('php://input');
-if (!is_string($raw) || $raw === '' || strlen($raw) > 60000) {
+if (!is_string($raw) || $raw === '' || strlen($raw) > 120000) {
     api_reply(400, ['ok' => false, 'error' => 'invalid_request']);
 }
 $timestamp = trim((string) ($_SERVER['HTTP_X_YANIEL_TIMESTAMP'] ?? ''));
@@ -47,9 +46,7 @@ if (!is_array($data)) {
 $action = (string) ($data['action'] ?? '');
 $email = strtolower(trim((string) ($data['email'] ?? $data['to'] ?? '')));
 $domainSuffix = '@' . $domain;
-if (!filter_var($email, FILTER_VALIDATE_EMAIL)
-    || !str_ends_with($email, $domainSuffix)
-    || $email === $systemEmail) {
+if (!filter_var($email, FILTER_VALIDATE_EMAIL) || !str_ends_with($email, $domainSuffix) || $email === $systemEmail) {
     api_reply(422, ['ok' => false, 'error' => 'invalid_mailbox']);
 }
 
@@ -65,27 +62,29 @@ if ($action !== 'send') {
 
 $subject = trim((string) ($data['subject'] ?? ''));
 $body = trim((string) ($data['body'] ?? ''));
-if ($subject === '' || mb_strlen($subject) > 200 || $body === '' || mb_strlen($body) > 50000) {
+$htmlBody = trim((string) ($data['html_body'] ?? ''));
+if ($subject === '' || mb_strlen($subject) > 200 || $body === '' || mb_strlen($body) > 50000
+    || ($htmlBody !== '' && mb_strlen($htmlBody) > 80000)) {
     api_reply(422, ['ok' => false, 'error' => 'invalid_message']);
+}
+$cleanHtml = $htmlBody !== '' ? sanitize_message_html($htmlBody) : null;
+if ($htmlBody !== '' && trim((string)$cleanHtml) === '') {
+    api_reply(422, ['ok' => false, 'error' => 'invalid_html_message']);
 }
 
 try {
     $senderQuery = db()->prepare("SELECT id FROM users WHERE email_address = ? AND status = 'active' LIMIT 1");
     $senderQuery->execute([$systemEmail]);
     $senderId = (int) $senderQuery->fetchColumn();
-    if ($senderId <= 0) {
-        api_reply(503, ['ok' => false, 'error' => 'system_mailbox_missing']);
-    }
+    if ($senderId <= 0) api_reply(503, ['ok' => false, 'error' => 'system_mailbox_missing']);
 
     $recipientQuery = db()->prepare("SELECT id FROM users WHERE email_address = ? AND status = 'active' LIMIT 1");
     $recipientQuery->execute([$email]);
     $recipientId = (int) $recipientQuery->fetchColumn();
-    if ($recipientId <= 0) {
-        api_reply(404, ['ok' => false, 'error' => 'mailbox_not_found']);
-    }
+    if ($recipientId <= 0) api_reply(404, ['ok' => false, 'error' => 'mailbox_not_found']);
 
-    $insert = db()->prepare('INSERT INTO messages(sender_id, recipient_id, subject, body) VALUES(?,?,?,?)');
-    $insert->execute([$senderId, $recipientId, $subject, $body]);
+    $insert = db()->prepare('INSERT INTO messages(sender_id, recipient_id, subject, body, html_body) VALUES(?,?,?,?,?)');
+    $insert->execute([$senderId, $recipientId, $subject, $body, $cleanHtml]);
     api_reply(201, ['ok' => true, 'message_id' => (int) db()->lastInsertId()]);
 } catch (Throwable $error) {
     error_log('[yaniel-mail:api] ' . $error->getMessage());

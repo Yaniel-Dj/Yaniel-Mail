@@ -12,7 +12,7 @@ $errors = [];
 $installed = false;
 $apiSecret = '';
 $baseUrl = '';
-$systemEmail = 'yanielgm@yaniel.mail';
+$systemEmail = 'noreply@yaniel.mail';
 
 if (is_file($lockPath) || is_file($configPath)) {
     http_response_code(403);

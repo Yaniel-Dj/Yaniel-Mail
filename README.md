@@ -8,7 +8,7 @@ Crear una plataforma local de buzones privados y mensajería entre usuarios, com
 
 ## Estado actual
 
-Primera base del proyecto en la rama `pruebas`:
+Primera base del proyecto en la rama principal `main`:
 - Página inicial adaptable.
 - Configuración local de ejemplo.
 - Conexión PDO preparada.
@@ -26,24 +26,22 @@ Primera base del proyecto en la rama `pruebas`:
 
 ## Instalación local
 
-1. Clona el repositorio y selecciona la rama `pruebas`.
+1. Clona el repositorio y utiliza la rama `main`.
 2. Configura el directorio público del sitio para que apunte a `public/`.
 3. Crea la base de datos importando `database/schema.sql` en MySQL.
 4. Copia `config/config.example.php` como `config/config.php`.
 5. Ajusta host, puerto, base de datos y credenciales en `config/config.php`.
-6. Abre el dominio local configurado en Apache/Laragon.
+6. Configura Apache para servir el directorio `public/` como raíz web.
 
-No subas `config/config.php` ni contraseñas al repositorio.
+## Seguridad prevista
 
-## Principios de seguridad
+- Contraseñas almacenadas mediante `password_hash()`.
+- Consultas SQL preparadas con PDO.
+- Escape de salida HTML.
+- Sesiones con cookies HttpOnly y SameSite.
+- Protección CSRF y límites de intentos en los formularios de autenticación.
+- Cada buzón solo podrá consultar sus propios mensajes.
 
-- Cada usuario solo podrá consultar mensajes donde sea remitente o destinatario.
-- Contraseñas con `password_hash()` y `password_verify()`.
-- Consultas preparadas con PDO.
-- Protección CSRF, validación de entradas y control de sesión.
-- Los archivos adjuntos se almacenarán fuera del directorio público y se validarán antes de descargarse.
+## Alcance
 
-## Ramas
-
-- `main`: base inicial del proyecto.
-- `pruebas`: desarrollo y validación antes de integrar cambios en `main`.
+La primera etapa será un sistema local de cuentas y mensajes internos entre usuarios de Yaniel Mail. No se enviarán correos a Gmail, Outlook u otros proveedores hasta implementar y configurar un servicio SMTP/IMAP real.

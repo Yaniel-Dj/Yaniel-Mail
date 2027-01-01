@@ -36,7 +36,7 @@ if (is_file($lockPath) || is_file($configPath)) {
             $dbPort = (int)($_POST['db_port'] ?? 3306);
             $dbName = trim((string)($_POST['db_name'] ?? 'yaniel_mail'));
             $dbUser = trim((string)($_POST['db_user'] ?? 'root'));
-            $dbPass = (string)($_POST['db_pass'] ?? '');
+            $dbPass = (string)($_POST['db_pass'] ?? 'admin');
             $baseUrl = rtrim(trim((string)($_POST['base_url'] ?? '')), '/');
 
             if ($dbHost === '' || $dbPort < 1 || $dbPort > 65535) $errors[] = 'Comprueba el host y el puerto de MySQL.';
@@ -127,7 +127,7 @@ main{max-width:760px;margin:0 auto}.brand{display:flex;align-items:center;gap:12
 <label>Puerto<input name="db_port" type="number" min="1" max="65535" required value="<?=h((string)($_POST['db_port']??'3306'))?>"></label>
 <label>Base de datos<input name="db_name" required value="<?=h((string)($_POST['db_name']??'yaniel_mail'))?>"></label>
 <label>Usuario MySQL<input name="db_user" required value="<?=h((string)($_POST['db_user']??'root'))?>"></label>
-<label class="full">Contraseña MySQL<input name="db_pass" type="password" autocomplete="new-password"></label>
+<label class="full">Contraseña MySQL<input name="db_pass" type="password" autocomplete="new-password" value="<?=h((string)($_POST['db_pass']??'admin'))?>"></label>
 </div></div>
 <div class="section"><h2>2. Dirección de Yaniel Mail</h2><label>URL pública o local<input name="base_url" type="url" required placeholder="https://mail.tudominio.com" value="<?=h((string)($_POST['base_url']??''))?>"></label><p class="hint small">No incluyas /public ni /api.php al final. Apache debe apuntar directamente a la carpeta public/.</p></div>
 <div class="section"><h2>3. Buzón técnico</h2><p class="hint small">Yaniel Mail se instalará sin cuentas personales ni cuentas administradoras de acceso web. Solo se creará el buzón técnico <strong>noreply@yaniel.mail</strong>, utilizado por YanielCMS para enviar enlaces de registro, recuperación y notificaciones. Este buzón no permite iniciar sesión.</p></div>

@@ -2,7 +2,7 @@
 declare(strict_types=1);
 require dirname(__DIR__) . '/app/bootstrap.php';
 $user = require_auth();
-$systemEmail = strtolower((string) app_config('integration.system_email', 'noreply@yaniel.mail'));
+$systemEmail = 'noreply@' . strtolower((string) app_config('app.mail_domain', 'yaniel.mail'));
 $sql = "SELECT m.id, m.subject, m.sent_at, m.read_at,
                u.username AS sender_username, u.display_name AS sender_name,
                u.email_address AS sender_email

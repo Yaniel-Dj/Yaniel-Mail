@@ -3,7 +3,7 @@ declare(strict_types=1);
 require dirname(__DIR__) . '/app/bootstrap.php';
 $user = require_auth();
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
-$systemEmail = strtolower((string) app_config('integration.system_email', 'noreply@yaniel.mail'));
+$systemEmail = 'noreply@' . strtolower((string) app_config('app.mail_domain', 'yaniel.mail'));
 if (!$id) { http_response_code(404); exit('Mensaje no encontrado.'); }
 $q = db()->prepare(
     "SELECT m.*, s.username AS sender_username, s.display_name AS sender_name,

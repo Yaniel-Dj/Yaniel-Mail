@@ -19,8 +19,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') {
 }
 
 $secret = trim((string) app_config('integration.api_secret', ''));
-$systemEmail = strtolower(trim((string) app_config('integration.system_email', 'noreply@yaniel.mail')));
 $domain = strtolower(trim((string) app_config('app.mail_domain', 'yaniel.mail')));
+// The technical sender is fixed: legacy config values must never redirect system mail.
+$systemEmail = 'noreply@' . $domain;
 if (strlen($secret) < 32 || !filter_var($systemEmail, FILTER_VALIDATE_EMAIL)) {
     api_reply(503, ['ok' => false, 'error' => 'integration_not_configured']);
 }

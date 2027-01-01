@@ -24,6 +24,6 @@ return [
         // Debe coincidir exactamente con YANIEL_MAIL_API_SECRET en YanielCMS.
         // Genera un secreto aleatorio de al menos 32 bytes.
         'api_secret' => 'CAMBIAR_POR_UN_SECRETO_ALEATORIO_DE_64_CARACTERES',
-        'system_email' => 'yanielcms@yaniel.mail',
+        'system_email' => 'yanielgm@yaniel.mail',
     ],
 ];
